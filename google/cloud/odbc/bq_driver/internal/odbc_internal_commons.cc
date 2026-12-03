@@ -1123,14 +1123,9 @@ PostQueryRequest ConstructBasicPostQueryRequest(
   }
 #if (!defined(_WIN32) || defined(_WIN64)) && !defined(NO_ARROW)
   if (conn_handle.GetDsn().allow_htapi) {
-    int64_t block_size = conn_handle.GetDsn().row_fetched_per_block > 0
-                             ? conn_handle.GetDsn().row_fetched_per_block
-                             : 100000;
-    int64_t activation_threshold =
-        conn_handle.GetDsn().htapi_activation_threshold;
-    int64_t row_threshold = (activation_threshold > 0)
-                                ? (activation_threshold * block_size)
-                                : block_size;
+    int64_t row_threshold = conn_handle.GetDsn().row_fetched_per_block > 0
+                                ? conn_handle.GetDsn().row_fetched_per_block
+                                : 100000;
     int64_t query_limit = ExtractQueryLimit(query_str);
     // If the query has no LIMIT clause (unbounded, returns -1) or exceeds the
     // threshold, set max_results(1) so the full dataset is fetched via HTAPI.

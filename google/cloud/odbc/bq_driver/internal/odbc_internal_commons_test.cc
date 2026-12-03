@@ -799,7 +799,7 @@ TEST(ConstructBasicPostQueryRequest, MaxResultsSetForLargeQueryWithHtapi) {
       ConstructBasicPostQueryRequest(conn_handle, "SELECT * FROM table");
   EXPECT_EQ(unbounded.query_request().max_results(), 1);
 
-  // Large query (> 300,000 with default threshold 3 * 100k) should set
+  // Large query (> 100,000 with default row_fetched_per_block 100k) should set
   // max_results to 1
   PostQueryRequest large_query = ConstructBasicPostQueryRequest(
       conn_handle, "SELECT * FROM table LIMIT 1000000");
@@ -813,11 +813,15 @@ TEST(ConstructBasicPostQueryRequest, MaxResultsNotSetForSmallQueryWithHtapi) {
   dsn_section["ALLOWHTAPIFORLARGERESULTS"] = "1";
   conn_handle.SetUp(dsn_section, "name");
 
-  // Query <= threshold (e.g. 10k <= 300k) should NOT set max_results (defaults
-  // to 0)
+  // Query <= threshold (e.g. 10k or 100k <= 100k) should NOT set max_results
+  // (defaults to 0)
   PostQueryRequest small_query = ConstructBasicPostQueryRequest(
       conn_handle, "SELECT * FROM table LIMIT 10000");
   EXPECT_EQ(small_query.query_request().max_results(), 0);
+
+  PostQueryRequest boundary_query = ConstructBasicPostQueryRequest(
+      conn_handle, "SELECT * FROM table LIMIT 100000");
+  EXPECT_EQ(boundary_query.query_request().max_results(), 0);
 }
 
 TEST(ConstructBasicPostQueryRequest, MaxResultsNotSetWhenHtapiDisabled) {
